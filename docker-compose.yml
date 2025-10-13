@@ -1,0 +1,38 @@
+# lost-and-found-app/docker-compose.yml
+
+services:
+  # This section defines our PostgreSQL database service
+  postgres:
+    image: postgres:15
+    container_name: lost_and_found_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: lost_and_found_db
+    ports:
+      # Connects port 5432 on your computer to port 5432 in the container
+      - "5433:5432"
+    volumes:
+      # This line makes sure your data is saved even if you stop the container
+      - pgdata:/var/lib/postgresql/data
+
+  # This section defines our pgAdmin service (the dashboard)
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: lost_and_found_pgadmin
+    restart: always
+    environment:
+      # These are the credentials to log into the pgAdmin WEBSITE
+      PGADMIN_DEFAULT_EMAIL: "admin@example.com"
+      PGADMIN_DEFAULT_PASSWORD: "admin"
+    ports:
+      # Connects port 5050 on your computer to port 80 in the container
+      - "5050:80"
+    depends_on:
+      # This tells Docker to wait for the database to start first
+      - postgres
+
+volumes:
+  # This defines the storage volume we named 'pgdata' above
+  pgdata:
