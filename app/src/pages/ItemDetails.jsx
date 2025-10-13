@@ -30,7 +30,7 @@ const ItemDetail = () => {
                 const claimsResponse = await getClaimsForItem(id, getToken);
                 setClaims(claimsResponse.data);
             }
-        } catch (err) {
+        } catch {
             setError('Could not fetch item details.');
         } finally {
             setLoading(false);
@@ -52,7 +52,7 @@ const ItemDetail = () => {
             toast.success("Your claim has been submitted!");
             setClaimMessage('');
             // Potentially refresh data or give user feedback
-        } catch (error) {
+        } catch {
             toast.error("Failed to submit claim.");
         }
     };
@@ -64,7 +64,7 @@ const ItemDetail = () => {
             // To demonstrate the trigger, we can now check the audit log
             // Refresh all data to show the new statuses
             fetchAllData();
-        } catch (error) {
+        } catch {
             toast.error("Failed to approve claim.");
         }
     };

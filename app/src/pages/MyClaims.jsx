@@ -23,7 +23,7 @@ const MyClaims = () => {
             try {
                 const response = await getMyClaims(getToken);
                 setClaims(response.data);
-            } catch (error) {
+            } catch {
                 toast.error("Could not fetch your claims.");
             } finally {
                 setLoading(false);

@@ -30,7 +30,7 @@ const AdminReport = () => {
     try {
       const response = await getItemsReport(days, getToken);
       setReportData(response.data); // Store the array of objects
-    } catch (error) {
+    } catch {
       toast.error("Could not generate the report.");
     } finally {
       setLoading(false);
