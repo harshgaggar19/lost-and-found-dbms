@@ -8,9 +8,13 @@ import Layout from './components/Layout';
 import { SignedIn, SignedOut } from '@clerk/clerk-react';
 import EditItem from './pages/EditItem';
 import ItemDetail from './pages/ItemDetails';
+import MyClaims from './pages/MyClaims';
+import AdminReport from './pages/AdminReport';
+import UserSync from './components/UserSync';
 
 function App() {
   return (
+    <UserSync>
     <Layout>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -23,6 +27,8 @@ function App() {
         <Route path="/add-item" element={<SignedIn><AddItem /></SignedIn>} />
         <Route path="/my-listings" element={<SignedIn><MyListings /></SignedIn>} />
         <Route path="/edit-item/:id" element={<SignedIn><EditItem /></SignedIn>} />
+        <Route path="/my-claims" element={<SignedIn><MyClaims /></SignedIn>} />
+          <Route path="/admin/report" element={<SignedIn><AdminReport /></SignedIn>} />
 
         <Route path="*" element={
           <main className="text-center py-20">
@@ -31,6 +37,7 @@ function App() {
         }/>
       </Routes>
     </Layout>
+    </UserSync>
   );
 }
 
