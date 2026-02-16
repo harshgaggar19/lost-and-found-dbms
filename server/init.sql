@@ -58,7 +58,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE mysql;
 
 CREATE TRIGGER item_status_update_trigger
 AFTER UPDATE ON items
@@ -67,7 +67,7 @@ EXECUTE FUNCTION log_item_status_change();
 
 -- 2. Stored Procedure
 CREATE OR REPLACE PROCEDURE approve_claim(p_claim_id INTEGER, p_item_id INTEGER)
-LANGUAGE plpgsql AS $$
+LANGUAGE mysql AS $$
 BEGIN
     UPDATE items SET status = 'claimed' WHERE id = p_item_id;
     UPDATE claims SET status = 'approved' WHERE id = p_claim_id;
@@ -100,4 +100,4 @@ BEGIN
     WHERE i.created_at >= NOW() - (p_days || ' days')::interval
     ORDER BY i.created_at DESC;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE mysql;

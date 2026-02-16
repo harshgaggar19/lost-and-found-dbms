@@ -1,7 +1,5 @@
-# lost-and-found-app/docker-compose.yml
-
 services:
-  # This section defines our PostgreSQL database service
+  # 1. The PostgreSQL Database Service
   postgres:
     image: postgres:15
     container_name: lost_and_found_postgres
@@ -11,28 +9,42 @@ services:
       POSTGRES_PASSWORD: mysecretpassword
       POSTGRES_DB: lost_and_found_db
     ports:
-      # Connects port 5432 on your computer to port 5432 in the container
-      - "5433:5432"
+      - "5432:5432"
     volumes:
-      # This line makes sure your data is saved even if you stop the container
       - pgdata:/var/lib/postgresql/data
+    # --- ADD THIS HEALTHCHECK SECTION ---
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U myuser -d lost_and_found_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
-  # This section defines our pgAdmin service (the dashboard)
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: lost_and_found_pgadmin
+  # 2. The Backend API Service
+  backend:
+    build: ./server
+    container_name: lost_and_found_backend
     restart: always
-    environment:
-      # These are the credentials to log into the pgAdmin WEBSITE
-      PGADMIN_DEFAULT_EMAIL: "admin@example.com"
-      PGADMIN_DEFAULT_PASSWORD: "admin"
     ports:
-      # Connects port 5050 on your computer to port 80 in the container
-      - "5050:80"
+      - "5001:5001"
+    environment:
+    # THIS IS CRITICAL: It uses the service name 'postgres'
+      DATABASE_URL: "postgresql://myuser:mysecretpassword@postgres:5432/lost_and_found_db"
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      CLERK_PUBLISHABLE_KEY: ${CLERK_PUBLISHABLE_KEY}
+      CLIENT_URL: "http://localhost:5173"
     depends_on:
-      # This tells Docker to wait for the database to start first
-      - postgres
+      postgres:
+        condition: service_healthy
+
+  # 3. The Frontend Nginx Service
+  frontend:
+    build: ./app
+    container_name: lost_and_found_frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
 
 volumes:
-  # This defines the storage volume we named 'pgdata' above
   pgdata:
